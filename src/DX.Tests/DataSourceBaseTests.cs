@@ -1,7 +1,5 @@
-﻿using System.Threading;
-using DX.Core.Abstractions;
+﻿using DX.Core.Abstractions;
 using DX.Core.Types;
-using Xunit;
 
 namespace Dx.Tests;
 
@@ -52,9 +50,7 @@ public class DataSourceBaseTests
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
 
-        public override Task DisconnectAsync(CancellationToken ct = default)
-            => Task.CompletedTask;
-
+        
         public override ValueTask DisposeAsync()
             => ValueTask.CompletedTask;
     }
