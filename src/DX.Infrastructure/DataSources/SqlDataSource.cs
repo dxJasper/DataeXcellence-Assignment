@@ -7,7 +7,7 @@ namespace DX.Infrastructure.DataSources;
 
 public class SqlDataSource : DataSourceBase<SqlConfiguration>
 {
-    // [svend] Prefer be injected
+    // [svend] Prefer DI
     private readonly ISqlQueryValidator _queryValidator;
 
     public SqlDataSource(string name, SqlConfiguration config) : base(name, config)
@@ -15,7 +15,7 @@ public class SqlDataSource : DataSourceBase<SqlConfiguration>
         _queryValidator = new SqlQueryValidator();
     }
 
-    // TODO: Implementeer ConnectCoreAsync
+    // Implementeer ConnectCoreAsync
     //   - Simuleer verbinding (Task.Delay)
     //   - Valideer ConnectionString is niet leeg
     //   - Return SuccessResult met connectie-info
@@ -27,7 +27,6 @@ public class SqlDataSource : DataSourceBase<SqlConfiguration>
             throw new Exception("Connection string cannot be null or empty.");
         }
 
-        // Simulate connection delay
         await Task.Delay(500, ct);
         return new SuccessResult($"Connected to {connString}");
     }

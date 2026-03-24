@@ -1,10 +1,15 @@
-﻿using DX.Core.Abstractions;
+﻿using System.Text.Json;
+using DX.Core.Abstractions;
+using DX.Core.Exceptions;
 using DX.Core.Types;
 
 namespace DX.Infrastructure.DataSources;
 
 public class ApiDataSource : DataSourceBase<ApiConfiguration>
 {
+    private record ApiMockData(string Endpoint, List<ApiMockItem> Data);
+    private record ApiMockItem(int Id, string Value);
+
     public ApiDataSource(string name, ApiConfiguration config) : base(name, config) { }
 
     public void AddHeader(string key, string value) { /* ... */ }
@@ -36,19 +41,39 @@ public class ApiDataSource : DataSourceBase<ApiConfiguration>
         }
     }
 
-    protected override Task DisconnectCoreAsync(CancellationToken ct)
+    protected override async Task DisconnectCoreAsync(CancellationToken ct)
     {
-        throw new NotImplementedException();
+        await Task.CompletedTask;
     }
 
-    // TODO: Implementeer GetDataCoreAsync
+    // Implementeer GetDataCoreAsync
     //   - Behandel query als endpoint path (bv. "/users", "/orders/123")
     //   - Valideer dat path begint met "/"
     //   - Return mock JSON data als string in SuccessResult
     //   - Simuleer 404 als path "/notfound" bevat (return ErrorResult)
     //   - Simuleer rate limit als path "/ratelimit" bevat (return RetryableError)
-    protected override Task<DataSourceResult> GetDataCoreAsync(string query, CancellationToken ct)
+    protected override async Task<DataSourceResult> GetDataCoreAsync(string query, CancellationToken ct)
     {
-        throw new NotImplementedException();
+        if (!query.StartsWith("/"))
+        {
+            throw new InvalidQueryException(Name, "API path must start with '/'");
+        }
+
+        if (query.Contains("/notfound"))
+        {
+            return new ErrorResult($"API endpoint not found: {query}");
+        }
+
+        if (query.Contains("/ratelimit"))
+        {
+            return new RetryableError("API rate limit exceeded", TimeSpan.FromSeconds(60));
+        }
+
+        var mockData = new ApiMockData(
+            query,
+            [new ApiMockItem(1, "mock")]
+        );
+        var json = JsonSerializer.Serialize(mockData);
+        return new SuccessResult(json);
     }
 }
