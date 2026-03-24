@@ -37,8 +37,7 @@ public class DataSourceManager : IAsyncDisposable
     }
 
     /// <summary>
-    /// Executes a query on a single data source and returns the result.
-    /// Catches and logs exceptions, returning an <see cref="ErrorResult"/> on failure.
+    /// Executes the provided query on a single data source and returns the result.
     /// Re-throws <see cref="OperationCanceledException"/> when cancellation is requested.
     /// </summary>
     private async Task<(string Name, DataSourceResult Result)> ExecuteOnSingleAsync(
