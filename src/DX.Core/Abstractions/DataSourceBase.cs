@@ -26,34 +26,12 @@ public abstract class DataSourceBase<TConfig> : IDataSource
     protected abstract Task<DataSourceResult> GetDataCoreAsync(string query, CancellationToken ct);
     protected abstract Task DisconnectCoreAsync(CancellationToken ct);
 
-    /// <summary>
-    /// Helper method for connection logic and state. 
-    /// </summary>
-    private async Task<DataSourceResult> EnsureConnectedAsync(CancellationToken ct = default)
-    {
-        try
-        {
-            if (State == DataSourceState.Connected)
-                return new SuccessResult($"Already connected to {Name}");
-
-            State = DataSourceState.Connecting;
-            var result = await ConnectCoreAsync(ct);
-            State = result.IsSuccess ? DataSourceState.Connected : DataSourceState.Error;
-            return result;
-        }
-        catch (Exception ex)
-        {
-            State = DataSourceState.Error;
-            throw new ConnectionFailedException(Name, $"Connection failed: {ex.Message}", ex);
-        }
-    }
     public async Task<DataSourceResult> ConnectAsync(CancellationToken ct = default)
     {
         await _lock.WaitAsync(ct);
         try
         {
             return await EnsureConnectedAsync(ct);
-            
         }
         finally
         {
@@ -61,7 +39,7 @@ public abstract class DataSourceBase<TConfig> : IDataSource
         }
     }
 
-    // TODO: Implementeer GetDataAsync
+    // Implementeer GetDataAsync
     //   - Gebruik _lock voor thread-safety
     //   - Auto-connect als State != Connected
     //   - Valideer dat query niet null/empty is
@@ -71,45 +49,107 @@ public abstract class DataSourceBase<TConfig> : IDataSource
     {
         if (string.IsNullOrWhiteSpace(query))
         {
-            throw new ArgumentException("Query cannot be null or empty", nameof(query));
+            throw new ArgumentException("Query cannot be null or empty.", nameof(query));
         }
 
         await _lock.WaitAsync(ct);
-        
         try
         {
             var connectResult = await EnsureConnectedAsync(ct);
-
             if (!connectResult.IsSuccess)
             {
                 return connectResult;
             }
 
-
-            return await GetDataCoreAsync(query, ct);
+            try
+            {
+                return await GetDataCoreAsync(query, ct);
+            }
+            catch (QueryExecutionException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new QueryExecutionException(Name, $"Failed to execute query on {Name}:{ex.Message}.", ex);
+            }
         }
-        catch (Exception ex)
+        finally
         {
-            throw new QueryExecutionException(Name, $"Failed to execute query: {ex.Message}", ex);
-        }
-        finally { 
-            _lock.Release(); 
+            _lock.Release();
         }
     }
 
-    public abstract Task DisconnectAsync(CancellationToken ct = default);
-
-    public abstract ValueTask DisposeAsync();
-
-
-
-    // TODO: Implementeer DisconnectAsync
+    // Implementeer DisconnectAsync
     //   - Gebruik _lock voor thread-safety
     //   - Alleen disconnecten als State == Connected
     //   - Delegeer naar DisconnectCoreAsync
     //   - Zet State naar Disconnected
+    public async Task DisconnectAsync(CancellationToken ct = default)
+    {
+        await _lock.WaitAsync(ct);
 
-    // TODO: Implementeer DisposeAsync
+        try
+        {
+            if (State != DataSourceState.Connected)
+            {
+                return;
+            }
+
+            await DisconnectCoreAsync(ct);
+            State = DataSourceState.Disconnected;
+        }
+        catch
+        {
+            State = DataSourceState.Error;
+            throw;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    // Implementeer DisposeAsync
     //   - Disconnect als verbonden
     //   - Dispose _lock
+    public virtual async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await DisconnectAsync(); // [svend] keep logic in DisconnectAsync
+        }
+        finally
+        {
+            _lock.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// [svend] Helper method for connection logic and state. Assumes lock has been applied.
+    /// </summary>
+    private async Task<DataSourceResult> EnsureConnectedAsync(CancellationToken ct = default)
+    {
+        if (State == DataSourceState.Connected)
+        {
+            return new SuccessResult($"Already connected to {Name}");
+        }
+
+        try
+        {
+            State = DataSourceState.Connecting;
+
+            var result = await ConnectCoreAsync(ct);
+            State = result.IsSuccess
+                ? DataSourceState.Connected
+                : DataSourceState.Error;
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            State = DataSourceState.Error;
+            throw new ConnectionFailedException(Name, $"Connection failed for {Name}", ex);
+        }
+    }
 }

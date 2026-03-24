@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DX.Core\DX.Core.csproj" />
+    <ProjectReference Include="..\DX.Infrastructure\DX.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
