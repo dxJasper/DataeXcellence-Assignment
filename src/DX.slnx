@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="dx.core/dx.core.csproj" DisplayName="DX.Core" />
+  <Project Path="DX.Core/DX.Core.csproj" DisplayName="DX.Core" />
   <Project Path="DX.Infrastructure/DX.Infrastructure.csproj" Id="de7f46e9-fb7b-44be-9227-ca10355c494a" />
   <Project Path="DX.Tests/DX.Tests.csproj" Id="1687ba0e-5276-4e30-9811-1d10e0b2635d" />
 </Solution>
