@@ -71,7 +71,7 @@ public abstract class DataSourceBase<TConfig> : IDataSource
             }
             catch (Exception ex)
             {
-                throw new QueryExecutionException(Name, $"Failed to execute query on {Name}.", ex);
+                throw new QueryExecutionException(Name, $"Failed to execute query on {Name}:{ex.Message}.", ex);
             }
         }
         finally
