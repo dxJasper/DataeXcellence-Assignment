@@ -1,16 +1,15 @@
 using DX.Cli.UI;
-using DX.Core.Interfaces;
-using DX.Infrastructure.DataSources;
+using DX.Core.Configuration;
 
-namespace DX.Cli.Factories;
+namespace DX.Cli.InputHelpers;
 
-public static class DataSourceFactory
+public static class DataSourceInputHelper
 {
     private static int _sqlCounter = 0;
     private static int _apiCounter = 0;
     private static int _fileCounter = 0;
 
-    public static IDataSource CreateSqlDataSource()
+    public static (string Name, SqlConfiguration Config) GatherSqlInput()
     {
         Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.Cyan;
@@ -28,10 +27,10 @@ public static class DataSourceFactory
         var timeout = UserInputHelper.ReadInt("Command timeout in seconden", 1, 300, defaultTimeout);
 
         var config = new SqlConfiguration(connectionString, timeout);
-        return new SqlDataSource(name, config);
+        return (name, config);
     }
 
-    public static IDataSource CreateApiDataSource()
+    public static (string Name, ApiConfiguration Config) GatherApiInput()
     {
         Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.Cyan;
@@ -65,10 +64,10 @@ public static class DataSourceFactory
         }
 
         var config = new ApiConfiguration(baseUrl, headers);
-        return new ApiDataSource(name, config);
+        return (name, config);
     }
 
-    public static IDataSource CreateFileDataSource()
+    public static (string Name, FileConfiguration Config) GatherFileInput()
     {
         Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.Cyan;
@@ -85,7 +84,8 @@ public static class DataSourceFactory
         var readOnly = !UserInputHelper.ReadYesNo("Schrijftoegang toestaan?", false);
 
         var config = new FileConfiguration(filePath, readOnly);
-        return new FileDataSource(name, config);
+        return (name, config);
     }
 }
+
 

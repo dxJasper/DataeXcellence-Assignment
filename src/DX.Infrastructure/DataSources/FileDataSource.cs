@@ -1,4 +1,5 @@
 ﻿using DX.Core.Abstractions;
+using DX.Core.Configuration;
 using DX.Core.Types;
 
 namespace DX.Infrastructure.DataSources;
@@ -73,5 +74,10 @@ public class FileDataSource : DataSourceBase<FileConfiguration>
         }
 
         return new ErrorResult($"Unknown query format: '{query}'. Expected 'header', 'line:<number>', or 'search:<keyword>'.");
+    }
+
+    public override string GetReportInfo()
+    {
+        return $"Type: FILE\n  Path: {Configuration.FilePath}";
     }
 }

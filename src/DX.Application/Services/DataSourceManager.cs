@@ -2,7 +2,7 @@
 using DX.Core.Types;
 using System.Text;
 
-namespace DX.Infrastructure.DataSources;
+namespace DX.Application.Services;
 
 public class DataSourceManager : IAsyncDisposable
 {
@@ -68,11 +68,17 @@ public class DataSourceManager : IAsyncDisposable
     {
         return [.. _dataSources.OfType<T>()];
     }
-    
+
+    /// <summary>
+    /// Gets all registered data sources.
+    /// </summary>
+    public IReadOnlyList<IDataSource> GetAll()
+    {
+        return _dataSources.AsReadOnly();
+    }
+
     // Implementeer GenerateReportAsync
     //   - Genereer een rapport string met info over alle bronnen
-    //   - Gebruik pattern matching (switch expression) op het concrete type
-    //   - Toon type-specifieke informatie per bron
     //   - Gebruik StringBuilder voor performance
     public string GenerateReportAsync()
     {
@@ -80,28 +86,8 @@ public class DataSourceManager : IAsyncDisposable
         sb.AppendLine("Data Source Report:");
         foreach (var ds in _dataSources)
         {
-            /* [svend] PROPOSAL
-             * Add GetReportInfo() to IDataSource and let each type return its own info string. 
-             * This way we don't need to know about specific types here.
-             * And logic is simplified:
-             * sb.AppendLine($"{ds.GetReportInfo()}");
-            */
             sb.AppendLine($"- Name: {ds.Name}");
-            switch (ds)
-            {
-                case SqlDataSource sql:
-                    sb.AppendLine($"  Type: SQL");
-                    break;
-                case ApiDataSource api:
-                    sb.AppendLine($"  Type: API");
-                    break;
-                case FileDataSource file:
-                    sb.AppendLine($"  Type: FILE");
-                    break;
-                default:
-                    sb.AppendLine($"  Type: Unknown");
-                    break;
-            }
+            sb.AppendLine($"  {ds.GetReportInfo()}");
         }
         return sb.ToString();
     }

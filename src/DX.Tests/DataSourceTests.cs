@@ -200,5 +200,8 @@ public class DataSourceTests
 
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
+
+        public override string GetReportInfo()
+            => "Type: Test";
     }
 }

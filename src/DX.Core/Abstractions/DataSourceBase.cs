@@ -26,6 +26,8 @@ public abstract class DataSourceBase<TConfig> : IDataSource
     protected abstract Task<DataSourceResult> GetDataCoreAsync(string query, CancellationToken ct);
     protected abstract Task DisconnectCoreAsync(CancellationToken ct);
 
+    public abstract string GetReportInfo();
+
     public async Task<DataSourceResult> ConnectAsync(CancellationToken ct = default)
     {
         await _lock.WaitAsync(ct);

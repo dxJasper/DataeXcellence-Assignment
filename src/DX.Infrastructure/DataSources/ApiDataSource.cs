@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using DX.Core.Abstractions;
+using DX.Core.Configuration;
 using DX.Core.Exceptions;
 using DX.Core.Types;
 
@@ -75,5 +76,10 @@ public class ApiDataSource : DataSourceBase<ApiConfiguration>
         );
         var json = JsonSerializer.Serialize(mockData);
         return new SuccessResult(json);
+    }
+
+    public override string GetReportInfo()
+    {
+        return $"Type: API\n  BaseUrl: {Configuration.BaseUrl}";
     }
 }

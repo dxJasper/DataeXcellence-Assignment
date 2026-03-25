@@ -50,7 +50,9 @@ public class DataSourceBaseTests
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
 
-        
+        public override string GetReportInfo()
+            => "Type: Test";
+
         public override ValueTask DisposeAsync()
             => ValueTask.CompletedTask;
     }

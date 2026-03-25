@@ -9,4 +9,5 @@ public interface IDataSource : IAsyncDisposable
     Task<DataSourceResult> ConnectAsync(CancellationToken ct = default);
     Task<DataSourceResult> GetDataAsync(string query, CancellationToken ct = default);
     Task DisconnectAsync(CancellationToken ct = default);
+    string GetReportInfo();
 }

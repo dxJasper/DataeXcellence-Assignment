@@ -1,4 +1,5 @@
 ﻿using DX.Core.Abstractions;
+using DX.Core.Configuration;
 using DX.Core.Exceptions;
 using DX.Core.Types;
 using DX.Infrastructure.Validation;
@@ -7,12 +8,11 @@ namespace DX.Infrastructure.DataSources;
 
 public class SqlDataSource : DataSourceBase<SqlConfiguration>
 {
-    // [svend] Prefer DI
     private readonly ISqlQueryValidator _queryValidator;
 
-    public SqlDataSource(string name, SqlConfiguration config) : base(name, config)
+    public SqlDataSource(string name, SqlConfiguration config, ISqlQueryValidator? queryValidator = null) : base(name, config)
     {
-        _queryValidator = new SqlQueryValidator();
+        _queryValidator = queryValidator ?? new SqlQueryValidator();
     }
 
     // Implementeer ConnectCoreAsync
@@ -62,7 +62,12 @@ public class SqlDataSource : DataSourceBase<SqlConfiguration>
         {
             throw new QueryExecutionException(Name, "Query excecution timed out.");
         }
-        
+
         return new SuccessResult("Query executed successfully.");
+    }
+
+    public override string GetReportInfo()
+    {
+        return $"Type: SQL\n  Connection: {Configuration.ConnectionString}";
     }
 }

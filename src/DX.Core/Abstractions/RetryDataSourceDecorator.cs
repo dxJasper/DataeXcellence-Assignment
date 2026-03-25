@@ -1,17 +1,19 @@
 using DX.Core.Interfaces;
 using DX.Core.Types;
 
-namespace DX.Infrastructure.DataSources;
+namespace DX.Core.Abstractions;
 
 public class RetryDataSourceDecorator : IDataSource
 {
     private readonly IDataSource _inner;
     private readonly int _maxRetries;
+    private readonly ILogger? _logger;
 
-    public RetryDataSourceDecorator(IDataSource inner, int maxRetries = 3)
+    public RetryDataSourceDecorator(IDataSource inner, int maxRetries = 3, ILogger? logger = null)
     {
         _inner = inner ?? throw new ArgumentNullException(nameof(inner));
         _maxRetries = maxRetries;
+        _logger = logger;
     }
 
     public string Name => _inner.Name;
@@ -70,16 +72,19 @@ public class RetryDataSourceDecorator : IDataSource
             catch (Exception ex)
             {
                 // Log and return error (don't retry exceptions)
-                Console.WriteLine($"[Retry] Exception on attempt {attempt}: {ex.Message}");
+                _logger?.LogError($"[Retry] Exception on attempt {attempt}: {ex.Message}");
                 return new ErrorResult($"Exception during query execution: {ex.Message}");
             }
         }
 
         // Max retries reached
-        Console.WriteLine($"[Retry] Max retries ({_maxRetries}) reached for {Name}");
+        _logger?.LogWarning($"[Retry] Max retries ({_maxRetries}) reached for {Name}");
         return lastResult;
     }
 
     public ValueTask DisposeAsync()
         => _inner.DisposeAsync();
+
+    public string GetReportInfo()
+        => _inner.GetReportInfo();
 }
