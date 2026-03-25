@@ -1,29 +1,26 @@
 using System.Diagnostics;
+using DX.Application.Services;
 using DX.Cli.UI;
+using DX.Core.Abstractions;
 using DX.Core.Interfaces;
-using DX.Infrastructure.DataSources;
 
 namespace DX.Cli.Commands;
 
 public class CommandHandler
 {
     private readonly DataSourceManager _manager;
-    private readonly List<IDataSource> _registeredSources = new();
+    private readonly DataSourceService _service;
 
-    public CommandHandler(DataSourceManager manager)
+    public CommandHandler(DataSourceManager manager, DataSourceService service)
     {
         _manager = manager ?? throw new ArgumentNullException(nameof(manager));
-    }
-
-    public void RegisterDataSource(IDataSource dataSource)
-    {
-        _registeredSources.Add(dataSource);
-        _manager.Register(dataSource);
+        _service = service ?? throw new ArgumentNullException(nameof(service));
     }
 
     public async Task HandleTestConnectionAsync(CancellationToken ct = default)
     {
-        if (_registeredSources.Count == 0)
+        var dataSources = _manager.GetAll();
+        if (dataSources.Count == 0)
         {
             MenuRenderer.ShowError("Geen data sources beschikbaar. Voeg eerst een data source toe.");
             return;
@@ -31,14 +28,14 @@ public class CommandHandler
 
         Console.WriteLine();
         Console.WriteLine("Beschikbare data sources:");
-        for (int i = 0; i < _registeredSources.Count; i++)
+        for (int i = 0; i < dataSources.Count; i++)
         {
-            var ds = _registeredSources[i];
+            var ds = dataSources[i];
             Console.WriteLine($"  {i + 1}. {ds.Name} (State: {ds.State})");
         }
 
-        var selection = UserInputHelper.ReadInt("Selecteer data source", 1, _registeredSources.Count, 1);
-        var dataSource = _registeredSources[selection - 1];
+        var selection = UserInputHelper.ReadInt("Selecteer data source", 1, dataSources.Count, 1);
+        var dataSource = dataSources[selection - 1];
 
         Console.WriteLine();
         MenuRenderer.ShowInfo($"Verbinding maken met '{dataSource.Name}'...");
@@ -60,7 +57,8 @@ public class CommandHandler
 
     public async Task HandleQueryAllAsync(CancellationToken ct = default)
     {
-        if (_registeredSources.Count == 0)
+        var dataSources = _manager.GetAll();
+        if (dataSources.Count == 0)
         {
             MenuRenderer.ShowError("Geen data sources beschikbaar. Voeg eerst een data source toe.");
             return;
@@ -71,10 +69,10 @@ public class CommandHandler
         var query = UserInputHelper.ReadNonEmptyString("Voer query in", defaultQuery);
 
         Console.WriteLine();
-        MenuRenderer.ShowInfo($"Query uitvoeren op {_registeredSources.Count} data source(s)...");
+        MenuRenderer.ShowInfo($"Query uitvoeren op {dataSources.Count} data source(s)...");
 
         var stopwatches = new Dictionary<string, Stopwatch>();
-        foreach (var ds in _registeredSources)
+        foreach (var ds in dataSources)
         {
             stopwatches[ds.Name] = Stopwatch.StartNew();
         }
@@ -96,7 +94,8 @@ public class CommandHandler
 
     public async Task HandleQueryWithRetryAsync(CancellationToken ct = default)
     {
-        if (_registeredSources.Count == 0)
+        var dataSources = _manager.GetAll();
+        if (dataSources.Count == 0)
         {
             MenuRenderer.ShowError("Geen data sources beschikbaar. Voeg eerst een data source toe.");
             return;
@@ -104,14 +103,14 @@ public class CommandHandler
 
         Console.WriteLine();
         Console.WriteLine("Beschikbare data sources:");
-        for (int i = 0; i < _registeredSources.Count; i++)
+        for (int i = 0; i < dataSources.Count; i++)
         {
-            var ds = _registeredSources[i];
+            var ds = dataSources[i];
             Console.WriteLine($"  {i + 1}. {ds.Name} (State: {ds.State})");
         }
 
-        var selection = UserInputHelper.ReadInt("Selecteer data source", 1, _registeredSources.Count, 1);
-        var dataSource = _registeredSources[selection - 1];
+        var selection = UserInputHelper.ReadInt("Selecteer data source", 1, dataSources.Count, 1);
+        var dataSource = dataSources[selection - 1];
 
         var defaultQuery = GetDefaultQueryForSource(dataSource);
         var query = UserInputHelper.ReadNonEmptyString("Voer query in", defaultQuery);
@@ -140,7 +139,8 @@ public class CommandHandler
 
     public Task HandleShowReportAsync()
     {
-        if (_registeredSources.Count == 0)
+        var dataSources = _manager.GetAll();
+        if (dataSources.Count == 0)
         {
             MenuRenderer.ShowError("Geen data sources beschikbaar. Voeg eerst een data source toe.");
             return Task.CompletedTask;
@@ -154,20 +154,22 @@ public class CommandHandler
 
     private string GetDefaultQuery()
     {
-        if (_registeredSources.Count == 0)
+        var dataSources = _manager.GetAll();
+        if (dataSources.Count == 0)
             return "SELECT * FROM Users";
 
-        return GetDefaultQueryForSource(_registeredSources[0]);
+        return GetDefaultQueryForSource(dataSources[0]);
     }
 
     private string GetDefaultQueryForSource(IDataSource dataSource)
     {
-        return dataSource switch
-        {
-            SqlDataSource => "SELECT * FROM Users",
-            ApiDataSource => "/users",
-            FileDataSource => "header",
-            _ => "test query"
-        };
+        //return dataSource switch
+        //{
+        //    SqlDataSource => "SELECT * FROM Users",
+        //    ApiDataSource => "/users",
+        //    FileDataSource => "header",
+        //    _ => "test query"
+        //};
+        return "test query";
     }
 }

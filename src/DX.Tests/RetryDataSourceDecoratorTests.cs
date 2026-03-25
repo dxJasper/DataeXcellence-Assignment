@@ -169,6 +169,9 @@ public class RetryDataSourceDecoratorTests
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
 
+        public override string GetReportInfo()
+            => "Type: Test";
+
         public override async ValueTask DisposeAsync()
         {
             await base.DisposeAsync();
@@ -199,5 +202,8 @@ public class RetryDataSourceDecoratorTests
 
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
+
+        public override string GetReportInfo()
+            => "Type: Test";
     }
 }

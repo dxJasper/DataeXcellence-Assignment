@@ -1,15 +1,23 @@
-﻿using DX.Cli.Commands;
-using DX.Cli.Factories;
+﻿using DX.Application.Factories;
+using DX.Application.Services;
+using DX.Cli.Commands;
+using DX.Cli.InputHelpers;
 using DX.Cli.UI;
-using DX.Infrastructure.DataSources;
+using DX.Core.Interfaces;
+using DX.Infrastructure.Factories;
+using DX.Infrastructure.Logging;
 
 MenuRenderer.ShowHeader();
 MenuRenderer.ShowInfo("DXMS Data Source Demo - Polymorfisme in actie!");
 MenuRenderer.ShowInfo("Deze applicatie demonstreert het Result pattern, async programming en resource management.");
 UserInputHelper.WaitForKey();
 
+// Setup services with proper DI
 await using var manager = new DataSourceManager();
-var commandHandler = new CommandHandler(manager);
+IDataSourceFactory factory = new DX.Infrastructure.Factories.DataSourceFactory();
+var service = new DX.Application.Factories.DataSourceService(manager, factory);
+var logger = new ConsoleLogger();
+var commandHandler = new CommandHandler(manager, service);
 var cts = new CancellationTokenSource();
 
 Console.CancelKeyPress += (sender, e) =>
@@ -35,9 +43,9 @@ while (running && !cts.Token.IsCancellationRequested)
             case 1:
                 try
                 {
-                    var sqlDs = DataSourceFactory.CreateSqlDataSource();
-                    commandHandler.RegisterDataSource(sqlDs);
-                    MenuRenderer.ShowSuccess($"SQL Data Source '{sqlDs.Name}' toegevoegd");
+                    var (name, config) = DataSourceInputHelper.GatherSqlInput();
+                    service.CreateAndRegisterSqlDataSource(name, config);
+                    MenuRenderer.ShowSuccess($"SQL Data Source '{name}' toegevoegd");
                 }
                 catch (Exception ex)
                 {
@@ -49,9 +57,9 @@ while (running && !cts.Token.IsCancellationRequested)
             case 2:
                 try
                 {
-                    var apiDs = DataSourceFactory.CreateApiDataSource();
-                    commandHandler.RegisterDataSource(apiDs);
-                    MenuRenderer.ShowSuccess($"API Data Source '{apiDs.Name}' toegevoegd");
+                    var (name, config) = DataSourceInputHelper.GatherApiInput();
+                    service.CreateAndRegisterApiDataSource(name, config);
+                    MenuRenderer.ShowSuccess($"API Data Source '{name}' toegevoegd");
                 }
                 catch (Exception ex)
                 {
@@ -63,9 +71,9 @@ while (running && !cts.Token.IsCancellationRequested)
             case 3:
                 try
                 {
-                    var fileDs = DataSourceFactory.CreateFileDataSource();
-                    commandHandler.RegisterDataSource(fileDs);
-                    MenuRenderer.ShowSuccess($"File Data Source '{fileDs.Name}' toegevoegd");
+                    var (name, config) = DataSourceInputHelper.GatherFileInput();
+                    service.CreateAndRegisterFileDataSource(name, config);
+                    MenuRenderer.ShowSuccess($"File Data Source '{name}' toegevoegd");
                 }
                 catch (Exception ex)
                 {

@@ -1,3 +1,4 @@
+using DX.Application.Services;
 using DX.Core.Abstractions;
 using DX.Core.Types;
 using DX.Infrastructure.DataSources;
@@ -208,6 +209,9 @@ public class DataSourceManagerTests
 
         protected override Task DisconnectCoreAsync(CancellationToken ct)
             => Task.CompletedTask;
+
+        public override string GetReportInfo()
+            => "Type: Test";
 
         public override async ValueTask DisposeAsync()
         {

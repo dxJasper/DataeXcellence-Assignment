@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\DX.Application\DX.Application.csproj" />
     <ProjectReference Include="..\DX.Core\DX.Core.csproj" />
-    <ProjectReference Include="..\DX.Infrastructure\DX.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
